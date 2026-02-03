@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tic Tac Toe</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+        height: 100vh;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, #11998e, #38ef7d);
+    }
+
+    .game {
+        background: linear-gradient(145deg, #1e293b, #0f172a);
+        padding: 30px;
+        border-radius: 22px;
+        box-shadow: 0 25px 45px rgba(0,0,0,0.5);
+        text-align: center;
+        color: #e5e7eb;
+        width: 360px;
+    }
+
+    h1 {
+        margin-bottom: 15px;
+        letter-spacing: 2px;
+        color: #38ef7d;
+    }
+
+    .mode {
+        margin-bottom: 15px;
+    }
+
+    select {
+        padding: 7px 12px;
+        border-radius: 20px;
+        border: none;
+        outline: none;
+        background: #38ef7d;
+        font-weight: bold;
+        color: #0f172a;
+    }
+
+    .status {
+        margin: 15px 0;
+        font-size: 1.1rem;
+        color: #f8fafc;
+    }
+
+    .board {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin: 20px 0;
+    }
+
+    .cell {
+        width: 95px;
+        height: 95px;
+        background: linear-gradient(135deg, #2dd4bf, #67e8f9);
+        border-radius: 18px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 2.7rem;
+        font-weight: bold;
+        color: #0f172a;
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+
+    .cell:hover {
+        transform: scale(1.08);
+        box-shadow: 0 0 20px rgba(45,212,191,0.8);
+    }
+
+    .cell.win {
+        background: linear-gradient(135deg, #facc15, #f59e0b);
+        color: #422006;
+        box-shadow: 0 0 25px #facc15;
+    }
+
+    button {
+        padding: 11px 25px;
+        border: none;
+        border-radius: 25px;
+        background: linear-gradient(135deg, #f43f5e, #fb7185);
+        color: white;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        transform: scale(1.08);
+        box-shadow: 0 0 20px rgba(244,63,94,0.7);
+    }
+</style>
+</head>
+
+<body>
+
+<div class="game">
+    <h1>TIC TAC TOE</h1>
+
+    <div class="mode">
+        <label>Game Mode</label><br>
+        <select id="mode" onchange="resetGame()">
+            <option value="pvp">Player vs Player</option>
+            <option value="ai">Player vs Computer</option>
+        </select>
+    </div>
+
+    <div class="status" id="status">Player X's Turn</div>
+
+    <div class="board" id="board"></div>
+
+    <button onclick="resetGame()">New Game</button>
+</div>
+
+<script>
+    const board = document.getElementById("board");
+    const statusText = document.getElementById("status");
+    const modeSelect = document.getElementById("mode");
+
+    let gameState = Array(9).fill("");
+    let currentPlayer = "X";
+    let gameActive = true;
+
+    const winConditions = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+
+    function createBoard() {
+        board.innerHTML = "";
+        gameState.forEach((cell, index) => {
+            const div = document.createElement("div");
+            div.classList.add("cell");
+            div.dataset.index = index;
+            div.addEventListener("click", handleClick);
+            board.appendChild(div);
+        });
+    }
+
+    function handleClick(e) {
+        const index = e.target.dataset.index;
+        if (!gameActive || gameState[index] !== "") return;
+
+        gameState[index] = currentPlayer;
+        e.target.textContent = currentPlayer;
+
+        checkResult();
+
+        if (gameActive && modeSelect.value === "ai" && currentPlayer === "O") {
+            setTimeout(aiMove, 500);
+        }
+    }
+
+    function checkResult() {
+        for (let condition of winConditions) {
+            const [a,b,c] = condition;
+            if (gameState[a] &&
+                gameState[a] === gameState[b] &&
+                gameState[a] === gameState[c]) {
+                highlightWin(condition);
+                statusText.textContent = `Player ${currentPlayer} Wins 🎉`;
+                gameActive = false;
+                return;
+            }
+        }
+
+        if (!gameState.includes("")) {
+            statusText.textContent = "It's a Draw 🤝";
+            gameActive = false;
+            return;
+        }
+
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        statusText.textContent = `Player ${currentPlayer}'s Turn`;
+    }
+
+    function highlightWin(condition) {
+        condition.forEach(i => board.children[i].classList.add("win"));
+    }
+
+    function aiMove() {
+        const empty = gameState
+            .map((v,i) => v === "" ? i : null)
+            .filter(v => v !== null);
+
+        const move = empty[Math.floor(Math.random() * empty.length)];
+        gameState[move] = "O";
+        board.children[move].textContent = "O";
+        checkResult();
+    }
+
+    function resetGame() {
+        gameState = Array(9).fill("");
+        currentPlayer = "X";
+        gameActive = true;
+        statusText.textContent = "Player X's Turn";
+        createBoard();
+    }
+
+    createBoard();
+</script>
+
+</body>
+</html>
